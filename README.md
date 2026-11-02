@@ -1,10 +1,5 @@
 # CS553-Final-Project
-
-Our final project for CS553 Neural Networks.
-
-We test how robust the [Octo](https://github.com/octo-models/octo) robot policy is to corrupted inputs, comparing a single Octo-small, an ensemble of Octo-smalls, and a single (larger) Octo-base.
-
-## Repo layout
+## Octo Setup: 
 
 | Path | What it is |
 |---|---|
