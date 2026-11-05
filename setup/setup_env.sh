@@ -9,9 +9,14 @@ ENV=octo
 conda create -y -n "$ENV" python=3.10
 PIP="conda run -n $ENV --no-capture-output pip"
 
-# requirements.txt pins every package to a known-working version
-# (Octo's own requirements are unpinned and newer releases break it)
-$PIP install -r requirements.txt
+# requirements.txt pins every package (Octo + LIBERO) to a known-working version.
+# --no-deps: the file is complete, so pip must not add or upgrade anything
+# (Octo's own requirements are unpinned, and robosuite would pull in opencv-python).
+
+$PIP install --no-deps -r requirements.txt
 $PIP install -e ./octo --no-deps
 
 conda run -n "$ENV" python -c "import jax; print('JAX devices:', jax.devices())"
+
+# LIBERO simulator: installs it from ./LIBERO, writes its config, runs a render test
+CONDA_ENV="$ENV" bash setup/setup_libero.sh
