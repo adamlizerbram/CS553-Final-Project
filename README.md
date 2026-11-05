@@ -8,9 +8,8 @@ Folders follow the steps in our project outline:
 CS553-Final-Project/
 ├── README.md
 ├── requirements.txt     # every package pinned to a tested version
-├── setup_env.sh         # creates the octo conda env
 ├── octo/                # Octo's code, git submodule (don't edit)
-├── setup/               # step 1: smoke test, JupyterHub setup notebook
+├── setup/               # step 1: env setup script, smoke test, JupyterHub notebook
 ├── data/                # step 2: download/prep scripts (datasets are gitignored)
 ├── training/            # steps 3–5: fine-tuning, member subsets, diversity check
 ├── evaluation/          # steps 6–9: eval loop, corruptions
@@ -27,7 +26,7 @@ Each folder has a short README describing what goes in it.
 |---|---|
 | `octo/` | Octo's code, as a git submodule pinned to commit `241fb35`. Don't edit it, so it stays identical to upstream. |
 | `requirements.txt` | Every package pinned to a version we've confirmed works. Use this, **not** `octo/requirements.txt`. |
-| `setup_env.sh` | Creates the `octo` conda env from `requirements.txt`. |
+| `setup/setup_env.sh` | Creates the `octo` conda env from `requirements.txt`. |
 | `setup/octo_smoke_test.py` | Checks that the env and model work. |
 
 ## Requirements
@@ -58,7 +57,7 @@ git submodule update --init
 ### 2. Create the environment
 
 ```bash
-bash setup_env.sh
+bash setup/setup_env.sh
 conda activate octo
 ```
 

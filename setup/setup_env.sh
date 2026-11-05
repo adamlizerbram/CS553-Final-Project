@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
-# Creates the "octo" conda env with GPU JAX. Run from the repo root:
-#   git submodule update --init && bash setup_env.sh
+# Creates the "octo" conda env with GPU JAX. From the repo root:
+#   git submodule update --init && bash setup/setup_env.sh
 set -euo pipefail
+
+cd "$(dirname "$0")/.."  # run from the repo root wherever this is called from
 
 ENV=octo
 conda create -y -n "$ENV" python=3.10
