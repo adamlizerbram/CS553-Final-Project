@@ -8,9 +8,9 @@ Checks, in order:
   5. Inference on a dummy image + instruction returns valid actions
 
 Usage (from the repo root, inside the octo env):
-  python octo_smoke_test.py                # octo-small-1.5 on GPU
-  python octo_smoke_test.py --model base   # octo-base-1.5
-  python octo_smoke_test.py --cpu          # skip the GPU check
+  python setup/octo_smoke_test.py                # octo-small-1.5 on GPU
+  python setup/octo_smoke_test.py --model base   # octo-base-1.5
+  python setup/octo_smoke_test.py --cpu          # skip the GPU check
 """
 
 import argparse
@@ -24,7 +24,7 @@ from pathlib import Path
 os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "3")  # silence TensorFlow startup noise
 os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
 
-REQUIREMENTS = Path(__file__).resolve().parent / "requirements.txt"
+REQUIREMENTS = Path(__file__).resolve().parents[1] / "requirements.txt"
 MODELS = {
     "small": "hf://rail-berkeley/octo-small-1.5",
     "base": "hf://rail-berkeley/octo-base-1.5",
