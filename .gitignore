@@ -1,5 +1,6 @@
 # Downloaded datasets (scripts and READMEs in data/ are still tracked)
 data/*/
+data/libero_rlds
 
 # Checkpoints, logs, videos and figures from runs
 outputs/
