@@ -31,6 +31,7 @@ Each folder has a short README describing what goes in it.
 | `setup/setup_env.sh` | Creates the `octo` conda env from `requirements.txt`, then installs Octo and LIBERO. |
 | `setup/setup_libero.sh` | Adds LIBERO to an existing env, writes its config and runs a render test. Safe to re-run. |
 | `setup/octo_smoke_test.py` | Checks that the env and model work. |
+| `setup/libero_smoke_test.py` | Runs Octo for one LIBERO-Goal episode, saves a video and times it. |
 
 ## Requirements
 
@@ -130,6 +131,52 @@ Options:
 Some output is expected and harmless:
 - A warning that `'observations' is missing items compared to example_batch` (the test only sends one camera image, and Octo fills in the rest).
 - Parameter counts larger than the advertised 27M/93M. They include Octo's frozen T5 text encoder.
+
+### 4. Run the LIBERO smoke test
+
+This runs pretrained Octo-Small for one full LIBERO-Goal episode in the simulator, saves a video and prints how long it took. From the repo root:
+
+```bash
+python setup/libero_smoke_test.py
+```
+
+It sets the rendering variables from [Running LIBERO](#running-libero) itself, so you don't need to export them first. Expected output (timings from a lab workstation with an RTX A4000):
+
+```
+Task 0: 'open the middle drawer of the cabinet'
+Failure after 300 steps
+Video saved to .../outputs/smoke_test/task0_init0.mp4
+Episode time: 17.7 s (300 steps, 75 Octo calls)
+  first Octo call (includes one-time compile): 9.3 s
+  other Octo calls: 3.2 s total, 44 ms each
+  simulator + rendering: 5.2 s
+Typical episode without the one-time compile: 8.4 s
+```
+
+**`Failure` is expected.** Pretrained Octo has never seen LIBERO, so it moves the arm but doesn't finish the task. The test checks that Octo and the simulator work together. Open the video to confirm the camera view is upright and the robot moves.
+
+Options:
+
+| Command | What it does |
+|---|---|
+| `python setup/libero_smoke_test.py --task 3` | Run a different LIBERO-Goal task (0–9) |
+| `python setup/libero_smoke_test.py --init-state 5` | Start from a different initial layout of the scene |
+| `python setup/libero_smoke_test.py --max-steps 100` | Shorter episode, for a quick check |
+| `python setup/libero_smoke_test.py --out <folder>` | Save the video somewhere else (default `outputs/smoke_test/`) |
+
+#### What the timing means for evaluation
+
+The first Octo call includes JAX compiling the model, which happens once per run. After that, a 300-step episode takes about 8.4 s: 3.2 s in Octo and 5.2 s in the simulator. The two 5× methods (single×5, ensemble×5) make 5 Octo calls per step, which comes to about 21.5 s per episode.
+
+| Method | Episodes | Time per episode | Total |
+|---|---|---|---|
+| single×1 | 2,400 | 8.4 s | 5.6 h |
+| single×5 | 2,400 | ~21.5 s | 14.3 h |
+| ensemble×5 | 2,400 | ~21.5 s | 14.3 h |
+| 5 members individually | 1,000 | 8.4 s | 2.3 h |
+| **Total** | **8,200** | | **~37 h in one process, ~6–9 h with 4–6 in parallel** |
+
+Episodes are 12 settings (clean, 8 image corruptions, 3 language corruptions) × 200 for each method. These are upper estimates: successful episodes end before 300 steps, and single×5 can batch its 5 samples into one call. If you run the test on JupyterHub or the cluster, add your timing to issue 1.
 
 ## Running LIBERO
 
