@@ -6,6 +6,8 @@ Scripts to download and check LIBERO-Goal. Downloaded data goes in `data/libero_
 |---|---|
 | `download_libero.sh` | Downloads LIBERO-Goal (about 1.8 GB) from Hugging Face |
 | `check_libero_data.py` | Checks episode and task counts, image shapes and action ranges, and saves sample frames to `outputs/data_check/` |
+| `check_octo_loader.py` | Loads one training batch with Octo's own data loader, using our settings in `common/libero_dataset.py` |
+| `compare_sim_vs_dataset.py` | Saves simulator frames (after our evaluation preprocessing) next to dataset frames, to confirm training and evaluation images match |
 
 ## Dataset
 
@@ -46,3 +48,37 @@ python data/check_libero_data.py
 ```
 
 It takes a minute or two on the CPU. All checks should show `[PASS]`. Open the images in `outputs/data_check/` to confirm they're upright: in the main camera (left), the robot is at the top, behind the table.
+
+### Octo's data loader
+
+```bash
+python data/check_octo_loader.py
+```
+
+This reads the data the way fine-tuning will. Expected output:
+
+```
+Observation:
+  image_primary: (104, 2, 256, 256, 3)
+  image_wrist: (104, 2, 128, 128, 3)
+  timestep_pad_mask: (104, 2)
+Action: (104, 2, 4, 7)  (frames, history, action chunk, action values)
+Instruction: put the bowl on the stove
+Dataset: 428 episodes, 52042 steps
+```
+
+The first number (frames in the batch) and the instruction change from run to run. The rest should match. The first time it runs, Octo saves the action statistics it computed as a `dataset_statistics_*.json` file next to the data.
+
+### Training vs. evaluation images
+
+```bash
+python data/compare_sim_vs_dataset.py
+```
+
+This saves `outputs/data_check/compare_task0.png` to `compare_task2.png`, with the simulator on top and the dataset below. They should look the same (orientation, colors, sharpness), with objects in slightly different places because each starts from a different layout. The printed mean colors should be within about 1 of each other, for example:
+
+```
+mean color (R, G, B)  simulator [125.1 116.9 106.2]  dataset [125.7 117.5 106.8]
+```
+
+You can ignore the Gym deprecation message and `datasets path .../libero_hdf5 does not exist` warnings. That folder is for LIBERO's original dataset, which we don't use.
