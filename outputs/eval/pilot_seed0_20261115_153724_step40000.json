@@ -1,0 +1,1124 @@
+{
+  "checkpoint": "/home/zczhan/CS553-Final-Project/outputs/checkpoints/cs553_octo_libero/pilot_seed0/pilot_seed0_20261115_153724",
+  "step": 40000,
+  "window_size": 2,
+  "exec_horizon": 4,
+  "max_steps": 300,
+  "seed": 0,
+  "total_successes": 14,
+  "total_episodes": 200,
+  "overall_success_rate": 0.07,
+  "total_elapsed_sec": 4884.7,
+  "tasks": [
+    {
+      "task_id": 0,
+      "task_name": "open_the_middle_drawer_of_the_cabinet",
+      "instruction": "open the middle drawer of the cabinet",
+      "successes": 0,
+      "num_episodes": 20,
+      "success_rate": 0.0,
+      "elapsed_sec": 505.06,
+      "episodes": [
+        {
+          "episode": 0,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 1,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 2,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 3,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 4,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 5,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 6,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 7,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 8,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 9,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 10,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 11,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 12,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 13,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 14,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 15,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 16,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 17,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 18,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 19,
+          "success": false,
+          "steps": 300
+        }
+      ]
+    },
+    {
+      "task_id": 1,
+      "task_name": "put_the_bowl_on_the_stove",
+      "instruction": "put the bowl on the stove",
+      "successes": 1,
+      "num_episodes": 20,
+      "success_rate": 0.05,
+      "elapsed_sec": 471.26,
+      "episodes": [
+        {
+          "episode": 0,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 1,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 2,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 3,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 4,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 5,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 6,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 7,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 8,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 9,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 10,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 11,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 12,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 13,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 14,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 15,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 16,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 17,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 18,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 19,
+          "success": true,
+          "steps": 168
+        }
+      ]
+    },
+    {
+      "task_id": 2,
+      "task_name": "put_the_wine_bottle_on_top_of_the_cabinet",
+      "instruction": "put the wine bottle on top of the cabinet",
+      "successes": 0,
+      "num_episodes": 20,
+      "success_rate": 0.0,
+      "elapsed_sec": 495.08,
+      "episodes": [
+        {
+          "episode": 0,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 1,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 2,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 3,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 4,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 5,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 6,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 7,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 8,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 9,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 10,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 11,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 12,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 13,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 14,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 15,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 16,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 17,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 18,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 19,
+          "success": false,
+          "steps": 300
+        }
+      ]
+    },
+    {
+      "task_id": 3,
+      "task_name": "open_the_top_drawer_and_put_the_bowl_inside",
+      "instruction": "open the top drawer and put the bowl inside",
+      "successes": 0,
+      "num_episodes": 20,
+      "success_rate": 0.0,
+      "elapsed_sec": 496.77,
+      "episodes": [
+        {
+          "episode": 0,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 1,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 2,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 3,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 4,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 5,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 6,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 7,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 8,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 9,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 10,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 11,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 12,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 13,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 14,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 15,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 16,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 17,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 18,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 19,
+          "success": false,
+          "steps": 300
+        }
+      ]
+    },
+    {
+      "task_id": 4,
+      "task_name": "put_the_bowl_on_top_of_the_cabinet",
+      "instruction": "put the bowl on top of the cabinet",
+      "successes": 0,
+      "num_episodes": 20,
+      "success_rate": 0.0,
+      "elapsed_sec": 505.96,
+      "episodes": [
+        {
+          "episode": 0,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 1,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 2,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 3,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 4,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 5,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 6,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 7,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 8,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 9,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 10,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 11,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 12,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 13,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 14,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 15,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 16,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 17,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 18,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 19,
+          "success": false,
+          "steps": 300
+        }
+      ]
+    },
+    {
+      "task_id": 5,
+      "task_name": "push_the_plate_to_the_front_of_the_stove",
+      "instruction": "push the plate to the front of the stove",
+      "successes": 0,
+      "num_episodes": 20,
+      "success_rate": 0.0,
+      "elapsed_sec": 534.24,
+      "episodes": [
+        {
+          "episode": 0,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 1,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 2,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 3,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 4,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 5,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 6,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 7,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 8,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 9,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 10,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 11,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 12,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 13,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 14,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 15,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 16,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 17,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 18,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 19,
+          "success": false,
+          "steps": 300
+        }
+      ]
+    },
+    {
+      "task_id": 6,
+      "task_name": "put_the_cream_cheese_in_the_bowl",
+      "instruction": "put the cream cheese in the bowl",
+      "successes": 0,
+      "num_episodes": 20,
+      "success_rate": 0.0,
+      "elapsed_sec": 532.55,
+      "episodes": [
+        {
+          "episode": 0,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 1,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 2,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 3,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 4,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 5,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 6,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 7,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 8,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 9,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 10,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 11,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 12,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 13,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 14,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 15,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 16,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 17,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 18,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 19,
+          "success": false,
+          "steps": 300
+        }
+      ]
+    },
+    {
+      "task_id": 7,
+      "task_name": "turn_on_the_stove",
+      "instruction": "turn on the stove",
+      "successes": 12,
+      "num_episodes": 20,
+      "success_rate": 0.6,
+      "elapsed_sec": 318.61,
+      "episodes": [
+        {
+          "episode": 0,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 1,
+          "success": true,
+          "steps": 114
+        },
+        {
+          "episode": 2,
+          "success": true,
+          "steps": 62
+        },
+        {
+          "episode": 3,
+          "success": true,
+          "steps": 61
+        },
+        {
+          "episode": 4,
+          "success": true,
+          "steps": 47
+        },
+        {
+          "episode": 5,
+          "success": true,
+          "steps": 66
+        },
+        {
+          "episode": 6,
+          "success": true,
+          "steps": 64
+        },
+        {
+          "episode": 7,
+          "success": true,
+          "steps": 59
+        },
+        {
+          "episode": 8,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 9,
+          "success": true,
+          "steps": 59
+        },
+        {
+          "episode": 10,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 11,
+          "success": true,
+          "steps": 112
+        },
+        {
+          "episode": 12,
+          "success": true,
+          "steps": 88
+        },
+        {
+          "episode": 13,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 14,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 15,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 16,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 17,
+          "success": true,
+          "steps": 74
+        },
+        {
+          "episode": 18,
+          "success": true,
+          "steps": 58
+        },
+        {
+          "episode": 19,
+          "success": false,
+          "steps": 300
+        }
+      ]
+    },
+    {
+      "task_id": 8,
+      "task_name": "put_the_bowl_on_the_plate",
+      "instruction": "put the bowl on the plate",
+      "successes": 1,
+      "num_episodes": 20,
+      "success_rate": 0.05,
+      "elapsed_sec": 511.82,
+      "episodes": [
+        {
+          "episode": 0,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 1,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 2,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 3,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 4,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 5,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 6,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 7,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 8,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 9,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 10,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 11,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 12,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 13,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 14,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 15,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 16,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 17,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 18,
+          "success": true,
+          "steps": 123
+        },
+        {
+          "episode": 19,
+          "success": false,
+          "steps": 300
+        }
+      ]
+    },
+    {
+      "task_id": 9,
+      "task_name": "put_the_wine_bottle_on_the_rack",
+      "instruction": "put the wine bottle on the rack",
+      "successes": 0,
+      "num_episodes": 20,
+      "success_rate": 0.0,
+      "elapsed_sec": 490.81,
+      "episodes": [
+        {
+          "episode": 0,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 1,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 2,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 3,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 4,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 5,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 6,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 7,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 8,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 9,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 10,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 11,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 12,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 13,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 14,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 15,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 16,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 17,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 18,
+          "success": false,
+          "steps": 300
+        },
+        {
+          "episode": 19,
+          "success": false,
+          "steps": 300
+        }
+      ]
+    }
+  ]
+}
