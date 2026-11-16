@@ -14,3 +14,7 @@ __pycache__/
 # OS / editor
 .DS_Store
 .vscode/
+outputs/checkpoints/
+data/
+*.mp4
+*.log
