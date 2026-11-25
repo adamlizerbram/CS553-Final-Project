@@ -10,11 +10,16 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from common.libero_dataset import DATASET_KWARGS, IMAGE_SIZES
+from common.libero_dataset import IMAGE_SIZES, build_dataset_kwargs
 
 
-def get_config(config_string="full,text_conditioned"):
-    mode, task = config_string.split(",")
+def get_config(config_string="full,text_conditioned,0"):
+    parts = config_string.split(",")
+    mode = parts[0]
+    task = parts[1]
+    member_seed = int(parts[2]) if len(parts) >= 3 else 0
+    subset_fraction = float(parts[3]) if len(parts) >= 4 else 0.85
+
     assert mode in ["full", "head_only", "head_mlp_only"]
     assert task in ["image_conditioned", "text_conditioned", "multimodal"]
 
@@ -71,6 +76,17 @@ def get_config(config_string="full,text_conditioned"):
         ],
     )
 
+    dataset_kwargs = build_dataset_kwargs(
+        subset_seed=member_seed,
+        subset_fraction=subset_fraction,
+    )
+
+    group_name = (
+        f"ensemble_seed{member_seed}_85pct"
+        if subset_fraction < 1.0
+        else f"pilot_seed{member_seed}"
+    )
+
     config = dict(
         pretrained_path="hf://rail-berkeley/octo-small-1.5",
         pretrained_step=placeholder(int),
@@ -81,13 +97,15 @@ def get_config(config_string="full,text_conditioned"):
         eval_interval=5000 * grad_accum,
         save_interval=5000 * grad_accum,
         save_dir=str(REPO_ROOT / "outputs" / "checkpoints"),
-        seed=0,
+        seed=member_seed,
+        subset_seed=member_seed,
+        subset_fraction=subset_fraction,
         wandb=dict(
             project="cs553_octo_libero",
-            group="pilot_seed0",
+            group=group_name,
             entity=placeholder(str),
         ),
-        dataset_kwargs=dict(DATASET_KWARGS),
+        dataset_kwargs=dataset_kwargs,
         modality=task,
         finetuning_mode=mode,
         window_size=window_size,
