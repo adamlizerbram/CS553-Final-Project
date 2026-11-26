@@ -5,6 +5,7 @@ Turns the evaluation logs into statistics and figures. The final deliverable (Ta
 | File | What it is |
 |---|---|
 | `pilot_compare.py` | Quick, exploratory paired comparison of single×1 and single×5 on the pilot checkpoint. Not the final analysis. |
+| `timing_report.py` | Compares success rate, episode length and seconds per simulator step across result folders. Use it to tell "more failures" (longer episodes) from "slower machine" (more seconds per step), and to estimate wall-clock time. |
 | *(Task 10 script)* | Not written yet. The plan is below. |
 
 ## Input

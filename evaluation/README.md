@@ -5,6 +5,9 @@ Scripts that run Octo checkpoints in the LIBERO-Goal simulator and log every epi
 | File | What it is |
 |---|---|
 | `eval_ensemble.py` | **The script for Tasks 6–9.** Runs single×1, single×5 or an ensemble, on clean inputs or with a corruption or changed instruction. Resumable and shardable. |
+| `frame_corruptions.py` | **Task 8 image corruptions** (gaussian noise, motion blur, JPEG, gray-square occlusion), seeded per episode. Imported by `eval_ensemble.py`. |
+| `run_corruptions.sh` | Runs one condition over the corruption settings (severity 2 first), 3 shards at a time. Resumable. Usage is in its header and below. |
+| `check_corruptions.py` | Writes a picture of every setting and runs determinism checks. Run it before any corruption run. |
 | `eval_libero.py` | Original pilot evaluation of one checkpoint (all 10 tasks × 20 episodes, one JSON). `eval_ensemble.py` imports its environment and preprocessing helpers, so don't rename or restructure it without telling the group. |
 
 The aggregation rule lives in [`../common/aggregation.py`](../common/aggregation.py).
@@ -73,9 +76,46 @@ done; wait
 - **Language settings (Task 9):** `--instruction-setting empty`, or
   `--instruction-setting paraphrase --instructions-file path/to/paraphrases.json`.
   The JSON maps task id (as a string) to the instruction, for example `{"0": "open the middle drawer of the cabinet", ...}`. Generate these files once, commit them, and never edit them afterwards.
-- **Image corruptions (Task 8):** `--corruption <name> --severity <k>`. Not implemented yet; see Status.
+- **Image corruptions (Task 8):** `--corruption gaussian_noise|motion_blur|jpeg_compression|occlusion --severity 2|4`. 8 settings in total; each writes to its own `<corruption>_sev<k>/` folder. See "Image corruptions" below.
 
 Pilot and dry-run results go in their own folder (`--out-dir outputs/eval_pilot`) so they never get mixed with the real data.
+
+## Image corruptions (Task 8)
+
+One-time setup in the `octo` env. Install the package **without dependencies**, so it can't change the pinned packages (its normal install pulls a second OpenCV):
+
+```bash
+pip install --no-deps imagecorruptions
+grep -E '^[A-Za-z0-9_.-]+==' requirements.txt | tr -d '\r' > /tmp/pins.txt
+pip install -c /tmp/pins.txt scikit-image     # the package needs it; the pins stop anything else from changing
+python -c "import imagecorruptions; print('ok')"     # if this fails, paste the error; a missing dependency may need a pinned install
+python evaluation/check_corruptions.py               # looks at a real frame; add --synthetic if the simulator isn't set up
+```
+
+Open `outputs/corruption_check/corruption_grid.png` and look at it: the 8 settings should look like mild-to-strong versions of what they're named after, and the robot arm should still be visible in severity 2. Every line of the printed checks should say PASS.
+
+To run a whole condition over all settings (severity 2 first, then 4), inside tmux:
+
+```bash
+bash evaluation/run_corruptions.sh single1 80000 "2 4" $CK       # about 6 h on a 12-core PC (estimate)
+bash evaluation/run_corruptions.sh single5 80000 "2" $CK         # about 7-10 h; run "4" separately or on another machine
+bash evaluation/run_corruptions.sh ensemble 80000 "2 4" M0 M1 M2 M3 M4
+```
+
+`CORRUPTIONS="motion_blur"` limits it to some corruptions, `SHARDS=2` changes the parallelism, `DRY_RUN=1` prints the commands. One setting by hand (3 shards):
+
+```bash
+for i in 0 1 2; do
+  python evaluation/eval_ensemble.py --condition single1 --checkpoints $CK --step 80000 \
+      --corruption gaussian_noise --severity 2 --shard $i/3 > logs/gn2_s1_$i.log 2>&1 &
+done; wait
+```
+
+Frozen spec v1 (logged as `corruption_version` in every episode file; the full text is in `frame_corruptions.py`):
+- Applied to the **main camera only**, after the Task 2 preprocessing. The wrist camera is untouched.
+- Deterministic given (corruption, severity, episode, frame), so every method sees the same corruption parameters and noise stream in the same episode. The frames still differ between methods, because each drives the arm differently.
+- **gaussian_noise:** new noise each frame. **motion_blur:** one blur direction for the whole episode. **jpeg_compression:** no randomness. **occlusion:** a gray square covering 10% (severity 2) or 25% (severity 4) of the image, at a position fixed for the episode.
+- Severities 2 and 4 only for the study. The three library corruptions accept 1-5 for experiments; occlusion accepts 2 and 4.
 
 ## Output layout
 
@@ -86,7 +126,7 @@ Default: `outputs/eval_ensemble/<setting>/<condition>/task{TT}_init{II}.json`, f
 | `setting`, `condition`, `member`, `checkpoints`, `step` | what was run (`member` is empty for ensembles) |
 | `task_id`, `task_name`, `init_state` | which task and LIBERO initial state (0–19) |
 | `instruction`, `original_instruction`, `instruction_setting` | the instruction actually used, and the original |
-| `corruption`, `severity`, `seed`, `exec_horizon` | run options |
+| `corruption`, `severity`, `corruption_version`, `seed`, `exec_horizon` | run options (`corruption_version` must be `v1`) |
 | `rules_version` | must be `v1` for real results |
 | `success`, `length` | outcome and number of simulator steps (300 = timed out) |
 | `disagreement_mean`, `disagreement_max` | episode-level scores (see rules) |
@@ -110,7 +150,7 @@ Ensemble should cost about the same as single×5 (5 Octo calls per step). Corrup
 
 - **Verified (pilot checkpoint):** single×1 and single×5, clean, sharded, resumable.
 - **Not yet verified:** `--condition ensemble` with real members (only the plumbing can be tested with one checkpoint repeated), `--instruction-setting` with a file, and `--instruction-setting empty` (check that Octo's tokenizer accepts an empty string).
-- **Not implemented:** image corruptions. `apply_corruption()` in `eval_ensemble.py` is a stub that raises `NotImplementedError`. Task 8's owner fills it in. It must be deterministic: seed per-frame noise from `(episode_seed, frame_index)` and anything fixed per episode (such as the occlusion position) from `episode_seed` alone. `imagecorruptions` uses NumPy's global random state, so seed it explicitly before each call. Install it with `pip install --no-deps imagecorruptions` and add only the missing pieces by hand, so it can't change the pinned packages.
+- **Image corruptions:** `check_corruptions.py` passes on a real LIBERO frame, and a short real run (motion blur, severity 4, single×1) completed at about 0.225 s per step against 0.19 for clean, so the corruption itself adds roughly 15%. The long runs have not been done yet. Frame corruption cost for the other settings has not been measured separately.
 
 ## Troubleshooting
 
@@ -118,7 +158,11 @@ Ensemble should cost about the same as single×5 (5 Octo calls per step). Corrup
 |---|---|
 | `No such file ... config.json` | `--checkpoints` points at the wrong folder; it must be the folder that contains `config.json` |
 | Script finishes instantly | every episode in that shard already exists (resume) |
-| `NotImplementedError: Image corruptions are Task 8` | expected until the hook is written |
+| `the 'imagecorruptions' package is not importable` | run `pip install --no-deps imagecorruptions` in the `octo` env |
+| `No module named 'skimage'` when importing imagecorruptions | `pip install -c /tmp/pins.txt scikit-image`, where `/tmp/pins.txt` is the `name==version` lines of `requirements.txt` (so no pinned package can change) |
+| pip warns `imagecorruptions requires opencv-python` | harmless. `opencv-python-headless` already provides `cv2`; do **not** install `opencv-python` as well |
+| `No module named 'pkg_resources'` | handled automatically by `frame_corruptions.py` (newer setuptools dropped it); no action needed |
+| `expected a uint8 (H, W, 3) image` | the preprocessed frame has a different format; paste the dtype and shape from the message |
 | EGL errors / blank images | the rendering variables above aren't set for this machine |
 | `ModuleNotFoundError: eval_libero` | run from the repo root; the script expects `eval_libero.py` in the same folder |
 | `--instruction-setting ... needs --instructions-file` | pass the JSON file for anything other than `original` and `empty` |
