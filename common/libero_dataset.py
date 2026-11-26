@@ -1,6 +1,5 @@
 """Settings for loading LIBERO-Goal with Octo's data loader. Shared by training and evaluation."""
 
-import base64
 from collections import defaultdict
 import json
 from pathlib import Path
@@ -25,6 +24,18 @@ DATASET_KWARGS = dict(
 )
 
 
+def episode_key(actions):
+    """ID of one demo: a 64-bit fingerprint of its whole action sequence (float32, shape (T, 7)).
+
+    Used both when choosing demos and inside the training filter, so the two always agree.
+    (Earlier version: first action only, base64-encoded with Python on one side and TensorFlow
+    on the other. The encodings differ for about 45% of demos, which were silently dropped, and
+    9 pairs of demos share a first action.)
+    """
+    serialized = tf.io.serialize_tensor(tf.cast(actions, tf.float32))
+    return tf.strings.to_hash_bucket_fast(serialized, num_buckets=2**63 - 1)
+
+
 def compute_stratified_subset(
     data_dir: str,
     dataset_name: str,
@@ -38,14 +49,17 @@ def compute_stratified_subset(
     episodes_by_task = defaultdict(list)
     for global_idx, ep in enumerate(ds):
         fp_bytes = ep["episode_metadata"]["file_path"].numpy()
-        first_act = tf.cast(next(iter(ep["steps"]))["action"], tf.float32)
+        actions = next(iter(ep["steps"].map(lambda step: step["action"]).batch(100000)))
         task_stem = Path(fp_bytes.decode("utf-8")).stem
-        raw_key = tf.io.serialize_tensor(first_act).numpy()
-        b64_key = base64.b64encode(raw_key).decode("ascii")
-        episodes_by_task[task_stem].append((global_idx, b64_key))
+        key = int(episode_key(actions).numpy())
+        episodes_by_task[task_stem].append((global_idx, key))
+
+    all_keys = [key for items in episodes_by_task.values() for _, key in items]
+    if len(set(all_keys)) != len(all_keys):
+        raise ValueError("two demos have the same episode key; the subset filter would be ambiguous")
 
     rng = np.random.default_rng(subset_seed)
-    kept_b64_keys = []
+    kept_keys = []
     task_summary = {}
 
     for task_stem in sorted(episodes_by_task.keys()):
@@ -57,7 +71,7 @@ def compute_stratified_subset(
         )
         chosen_global_indices = [items[i][0] for i in chosen_local_indices]
         for i in chosen_local_indices:
-            kept_b64_keys.append(items[i][1])
+            kept_keys.append(items[i][1])
 
         task_summary[task_stem] = {
             "total_demos": n_total,
@@ -71,7 +85,7 @@ def compute_stratified_subset(
         "subset_seed": int(subset_seed),
         "subset_fraction": float(subset_fraction),
         "total_episodes": sum(v["total_demos"] for v in task_summary.values()),
-        "kept_episodes": len(kept_b64_keys),
+        "kept_episodes": len(kept_keys),
         "tasks": task_summary,
     }
 
@@ -81,15 +95,13 @@ def compute_stratified_subset(
     if not log_path.exists():
         log_path.write_text(json.dumps(metadata, indent=2))
 
-    metadata["kept_b64_keys"] = tuple(kept_b64_keys)
+    metadata["kept_keys"] = tuple(kept_keys)
     return metadata
 
 
-def stratified_task_filter(traj, *, kept_b64_keys: tuple):
-    allowed = tf.constant(list(kept_b64_keys), dtype=tf.string)
-    first_action = tf.cast(traj["action"][0], tf.float32)
-    b64_key = tf.io.encode_base64(tf.io.serialize_tensor(first_action), pad=True)
-    return tf.reduce_any(tf.equal(allowed, b64_key))
+def stratified_task_filter(traj, *, kept_keys: tuple):
+    allowed = tf.constant(list(kept_keys), dtype=tf.int64)
+    return tf.reduce_any(tf.equal(allowed, episode_key(traj["action"])))
 
 
 def build_dataset_kwargs(subset_seed: int | None = None, subset_fraction: float = 0.85) -> dict:
@@ -105,7 +117,7 @@ def build_dataset_kwargs(subset_seed: int | None = None, subset_fraction: float 
         kwargs["filter_functions"] = [
             ModuleSpec.create(
                 stratified_task_filter,
-                kept_b64_keys=metadata["kept_b64_keys"],
+                kept_keys=metadata["kept_keys"],
             )
         ]
     return kwargs
