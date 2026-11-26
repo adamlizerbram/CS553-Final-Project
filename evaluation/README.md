@@ -7,6 +7,9 @@ Scripts that run Octo checkpoints in the LIBERO-Goal simulator and log every epi
 | `eval_ensemble.py` | **The script for Tasks 6–9.** Runs single×1, single×5 or an ensemble, on clean inputs or with a corruption or changed instruction. Resumable and shardable. |
 | `frame_corruptions.py` | **Task 8 image corruptions** (gaussian noise, motion blur, JPEG, gray-square occlusion), seeded per episode. Imported by `eval_ensemble.py`. |
 | `run_corruptions.sh` | Runs one condition over the corruption settings (severity 2 first), 3 shards at a time. Resumable. Usage is in its header and below. |
+| `run_language.sh` | Runs one condition over the Task 9 language settings (paraphrase, typo, empty). Resumable. |
+| `make_typo_instructions.py` | Generated `instructions/typos.json` once (seed 0). Do not regenerate. |
+| `instructions/` | **Frozen** `paraphrases.json` and `typos.json`: one instruction per task id. Never edit after results exist. |
 | `check_corruptions.py` | Writes a picture of every setting and runs determinism checks. Run it before any corruption run. |
 | `eval_libero.py` | Original pilot evaluation of one checkpoint (all 10 tasks × 20 episodes, one JSON). `eval_ensemble.py` imports its environment and preprocessing helpers, so don't rename or restructure it without telling the group. |
 
@@ -73,9 +76,7 @@ done; wait
 - **Several machines:** `--shard i/N` takes every N-th episode, where N is the **total** number of processes across all machines. For example, with 2 machines × 3 processes use `N=6`: machine A runs shards `0/6`, `1/6`, `2/6`, and machine B runs `3/6`, `4/6`, `5/6`. Never give the same shard to two machines. Then copy the output folders together (file names are unique per episode).
 - **Individual members:** `--condition single1 --member K --checkpoints M0 M1 M2 M3 M4`.
 - **Ensemble:** `--condition ensemble --checkpoints M0 M1 M2 M3 M4`.
-- **Language settings (Task 9):** `--instruction-setting empty`, or
-  `--instruction-setting paraphrase --instructions-file path/to/paraphrases.json`.
-  The JSON maps task id (as a string) to the instruction, for example `{"0": "open the middle drawer of the cabinet", ...}`. Generate these files once, commit them, and never edit them afterwards.
+- **Language settings (Task 9):** `bash evaluation/run_language.sh single1 80000 $CK` runs `paraphrase`, `typo` and `empty` in turn (3 shards each). By hand: `--instruction-setting empty`, or `--instruction-setting paraphrase --instructions-file evaluation/instructions/paraphrases.json` (likewise `typo` with `typos.json`). The files map task id (as a string) to the instruction. The paraphrases were written once and checked by hand against the originals; the typos come from `make_typo_instructions.py` (seed 0, about 20% of words, one swap or dropped letter each). Both are committed and frozen. Each log records the `instruction` used and the `original_instruction`.
 - **Image corruptions (Task 8):** `--corruption gaussian_noise|motion_blur|jpeg_compression|occlusion --severity 2|4`. 8 settings in total; each writes to its own `<corruption>_sev<k>/` folder. See "Image corruptions" below.
 
 Pilot and dry-run results go in their own folder (`--out-dir outputs/eval_pilot`) so they never get mixed with the real data.
