@@ -11,6 +11,7 @@ Scripts that run Octo checkpoints in the LIBERO-Goal simulator and log every epi
 | `make_typo_instructions.py` | Generated `instructions/typos.json` once (seed 0). Do not regenerate. |
 | `instructions/` | **Frozen** `paraphrases.json` and `typos.json`: one instruction per task id. Never edit after results exist. |
 | `check_corruptions.py` | Writes a picture of every setting and runs determinism checks. Run it before any corruption run. |
+| `check_corruption_effect.py` | **Diagnostic, not a result.** Measures how much the model's predicted actions change under each corruption, with blank-camera controls, so you can tell whether a flat success rate means "robust" or "the corruption isn't used". Run it once per checkpoint before spending hours on corrupted runs. See "Does the corruption reach the model?" below. |
 | `eval_libero.py` | Original pilot evaluation of one checkpoint (all 10 tasks × 20 episodes, one JSON). `eval_ensemble.py` imports its environment and preprocessing helpers, so don't rename or restructure it without telling the group. |
 
 The aggregation rule lives in [`../common/aggregation.py`](../common/aggregation.py).
@@ -118,6 +119,35 @@ Frozen spec v1 (logged as `corruption_version` in every episode file; the full t
 - **gaussian_noise:** new noise each frame. **motion_blur:** one blur direction for the whole episode. **jpeg_compression:** no randomness. **occlusion:** a gray square covering 10% (severity 2) or 25% (severity 4) of the image, at a position fixed for the episode.
 - Severities 2 and 4 only for the study. The three library corruptions accept 1-5 for experiments; occlusion accepts 2 and 4.
 
+## Does the corruption reach the model? (diagnostic)
+
+A corrupted run that shows no drop in success is ambiguous: the model may be robust, or the corruption may not matter to it. `check_corruption_effect.py` separates the two **before** you commit hours to the long runs. It loads one checkpoint and one environment, plays a few clean chunks to reach a mid-task state, then asks the model for an action chunk on the clean frames and again on each of the 8 corrupted versions, **with the same random key every time**. It prints how far the predicted continuous actions move. Two controls show what a big change looks like: a blank main camera and a blank wrist camera. A clean sample with a different key gives the noise floor (the change from sampling randomness alone).
+
+```bash
+mkdir -p logs
+python evaluation/check_corruption_effect.py --checkpoint $CK --step 80000 --task 7 --states 10 2>&1 | tee logs/corruption_effect.log
+```
+
+About 1-2 minutes on a CPU. Options: `--task` (default 0), `--states` (default 5), `--warmup-chunks` (default 5). It writes nothing to `outputs/` and is not part of any result.
+
+How to read it (`ratio` = change / noise floor):
+- A corruption's change above 0 that grows from severity 2 to 4 means the corrupted image does reach the model. Because the key is shared, a model that never saw the change would score exactly 0.
+- A ratio well below 1 means the change is smaller than ordinary sampling randomness: the model is robust to it, or does not lean on the main camera.
+- Compare the two controls. If blanking the main camera moves the output less than blanking the wrist camera, the model is driven mostly by the wrist view, and main-camera corruptions will not hurt it much.
+
+Result on member 0 (step 80000, one task, 5 states, one sample each; rough, rerun with `--states 10` for a number to quote):
+
+| Variant | Mean abs. change | Ratio to noise floor |
+|---|---|---|
+| gaussian noise sev 2 / 4 | 0.0062 / 0.0149 | 0.21 / 0.51 |
+| motion blur sev 2 / 4 | 0.0060 / 0.0090 | 0.21 / 0.31 |
+| JPEG sev 2 / 4 | 0.0019 / 0.0036 | 0.07 / 0.12 |
+| occlusion sev 2 / 4 | 0.0033 / 0.0106 | 0.11 / 0.37 |
+| **blank main camera** | 0.0197 | 0.68 |
+| **blank wrist camera** | 0.3347 | 11.52 |
+
+The corruptions do reach the model, but this fine-tuned model depends about 17× more on the wrist camera than on the main camera. That matches the flat single×1 image-corruption results (73-84.5% against 80.5% clean). Whether to report this as a negative result and/or also corrupt the wrist camera is **a group decision**; do not start single×5 or ensemble image-corruption runs until it is made.
+
 ## Output layout
 
 Default: `outputs/eval_ensemble/<setting>/<condition>/task{TT}_init{II}.json`, for example `clean/single5_m0/task07_init03.json`. One file per episode:
@@ -151,7 +181,7 @@ Ensemble should cost about the same as single×5 (5 Octo calls per step). Corrup
 
 - **Verified (pilot checkpoint):** single×1 and single×5, clean, sharded, resumable.
 - **Not yet verified:** `--condition ensemble` with real members (only the plumbing can be tested with one checkpoint repeated), `--instruction-setting` with a file, and `--instruction-setting empty` (check that Octo's tokenizer accepts an empty string).
-- **Image corruptions:** `check_corruptions.py` passes on a real LIBERO frame, and a short real run (motion blur, severity 4, single×1) completed at about 0.225 s per step against 0.19 for clean, so the corruption itself adds roughly 15%. The long runs have not been done yet. Frame corruption cost for the other settings has not been measured separately.
+- **Image corruptions:** `check_corruptions.py` passes on a real LIBERO frame, and a short real run (motion blur, severity 4, single×1) completed at about 0.225 s per step against 0.19 for clean, so the corruption itself adds roughly 15%. Single×1 has since been run on member 0 for all 8 settings (73-84.5% against 80.5% clean). `check_corruption_effect.py` shows why the drop is small (see the diagnostic section). Single×5 and ensemble image-corruption runs are on hold pending the group decision.
 
 ## Troubleshooting
 
@@ -163,6 +193,7 @@ Ensemble should cost about the same as single×5 (5 Octo calls per step). Corrup
 | `No module named 'skimage'` when importing imagecorruptions | `pip install -c /tmp/pins.txt scikit-image`, where `/tmp/pins.txt` is the `name==version` lines of `requirements.txt` (so no pinned package can change) |
 | pip warns `imagecorruptions requires opencv-python` | harmless. `opencv-python-headless` already provides `cv2`; do **not** install `opencv-python` as well |
 | `No module named 'pkg_resources'` | handled automatically by `frame_corruptions.py` (newer setuptools dropped it); no action needed |
+| `check_corruption_effect.py` ends with all ratios near 0 and the blank-camera controls also near 0 | the model is not receiving the changed frames; stop and check `frame_corruptions.py` and the camera keys before any long run |
 | `expected a uint8 (H, W, 3) image` | the preprocessed frame has a different format; paste the dtype and shape from the message |
 | EGL errors / blank images | the rendering variables above aren't set for this machine |
 | `ModuleNotFoundError: eval_libero` | run from the repo root; the script expects `eval_libero.py` in the same folder |
