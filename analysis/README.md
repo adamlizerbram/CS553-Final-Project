@@ -19,8 +19,10 @@ outputs/eval_ensemble/<setting>/<condition>/task{TT}_init{II}.json
 See [`../evaluation/README.md`](../evaluation/README.md) for every field. The ones the analysis needs:
 
 - `success`, `length`, `task_id`, `init_state`: the pairing key for paired tests is `(task_id, init_state)`, the same across conditions and settings.
-- `condition`, `setting`, `severity`, `corruption`, `instruction_setting`.
+- `condition`, `setting`, `severity`, `corruption`, `camera` (`main`, `wrist` or `both`), `instruction_setting`.
 - `disagreement_mean`, `disagreement_max` (episode-level scores), and the per-step values in `steps`.
+- `checkpoint_id`: fingerprint of the checkpoint(s). Within one study all files of a condition must share the same id; **drop anything whose id is missing** (it predates the corrected member 0).
+- `corruption_version`: only `v2` for real results (v1 had no wrist camera and came from the discarded checkpoint).
 - `rules_version`: **only use logs with `rules_version == "v1"`** for real results. Pilot and dry-run folders (`outputs/eval_pilot`, `outputs/eval_test`) must never be included.
 
 Copy the logs from every machine into one `outputs/eval_ensemble/` folder before running. File names are unique per episode, so copying folders together doesn't clash.

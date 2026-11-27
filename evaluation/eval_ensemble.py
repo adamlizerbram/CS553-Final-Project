@@ -10,7 +10,12 @@ Conditions
   ensemble   N members (pass N odd checkpoints, normally 5), one sample each per step, then aggregate
 
 Output layout: <out-dir>/<setting>/<condition>/task{T}_init{I}.json, where setting is
-clean, <corruption>_sev<k> (Task 8) or the instruction setting (Task 9), so settings never collide.
+clean, <camera>_<corruption>_sev<k> (Task 8; camera is main, wrist or both) or the instruction
+setting (Task 9), so settings never collide.
+
+Every record stores a checkpoint_id (a fingerprint of the checkpoint's config and statistics). Resuming
+into a folder written by a DIFFERENT checkpoint (or by an older version without the id) is refused, so
+results from two different models can never be silently mixed.
 
 Usage (from the repo root, inside the octo env):
   # single x1 with the pilot checkpoint, all tasks, 20 initial states each
@@ -37,6 +42,7 @@ os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
 
 import argparse
 from collections import deque
+import hashlib
 import json
 from pathlib import Path
 import sys
@@ -54,31 +60,46 @@ import numpy as np
 # every result is produced the same way. (Importing it also hides TensorFlow's GPU.)
 from eval_libero import DUMMY_ACTION, NUM_SETTLE_STEPS, make_env, obs_to_octo_frame
 from common.aggregation import RULES_VERSION, aggregate
+from frame_corruptions import (
+    CAMERAS, CORRUPTION_VERSION, CORRUPTIONS, IMAGE_KEY, apply_corruption, cameras_to_corrupt, validate_corruption,
+)
 from octo.model.octo_model import OctoModel
 from octo.utils.gym_wrappers import stack_and_pad
 
 CONDITIONS = ("single1", "single5", "ensemble")
 
 
-def apply_corruption(image, corruption: str, severity: int, episode_seed: int, frame_index: int):
-    """Hook for Task 8. Applied to the main camera AFTER Task 2's preprocessing.
-
-    Must be deterministic so every method sees identical corruption. Seed per-frame noise
-    from (episode_seed, frame_index); anything fixed for the whole episode (e.g. the occlusion
-    position) must depend on episode_seed alone. frame_index is 0 for the first frame.
-    Only "none" is implemented here.
-    """
-    if corruption == "none":
-        return image
-    raise NotImplementedError("Image corruptions are Task 8; plug them in here.")
-
-
 def make_frame(obs, args, episode_seed, frame_index):
     frame = obs_to_octo_frame(obs)
-    frame["image_primary"] = apply_corruption(
-        frame["image_primary"], args.corruption, args.severity, episode_seed, frame_index
-    )
+    if args.corruption != "none":
+        for cam in cameras_to_corrupt(args.camera):
+            key = IMAGE_KEY[cam]
+            frame[key] = apply_corruption(frame[key], args.corruption, args.severity, episode_seed, frame_index, cam)
     return frame
+
+
+def checkpoint_id(ckpt, step):
+    """Short fingerprint of a checkpoint: its config, its action statistics and the step loaded.
+    Two different training runs (different data, different seed) give different ids."""
+    root = Path(ckpt).expanduser().resolve()
+    h = hashlib.sha1(str(step).encode())
+    for name in ("config.json", "dataset_statistics.json"):
+        h.update((root / name).read_bytes())
+    return h.hexdigest()[:12]
+
+
+def refuse_mixed_results(run_dir, ckpt_id):
+    """Stop if run_dir already holds episodes from a different checkpoint (or from before ids existed)."""
+    for f in sorted(run_dir.glob("task*_init*.json")):
+        found = json.loads(f.read_text()).get("checkpoint_id")
+        if found != ckpt_id:
+            sys.exit(
+                f"\nERROR: {run_dir} already contains episodes from a different checkpoint "
+                f"(found id {found!r}, this run is {ckpt_id!r}; first mismatch: {f.name}).\n"
+                "Resuming would mix results from two models. If the old results are from an outdated or "
+                "bugged checkpoint, move that results folder aside (e.g. mv outputs/eval_ensemble "
+                "outputs/eval_ensemble_OLD) and rerun, or use a different --out-dir."
+            )
 
 
 def run_episode(env, init_state, ep, models, task_specs, stats, window_size, samples, args, rng, episode_seed):
@@ -164,7 +185,10 @@ def main():
     parser.add_argument("--exec-horizon", type=int, default=4, help="actions executed per chunk (1-4)")
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--shard", type=parse_shard, default=(0, 1), help="i/N: run every N-th episode, offset i")
-    parser.add_argument("--corruption", default="none", help="Task 8 hook; only 'none' is implemented")
+    parser.add_argument("--corruption", default="none", choices=("none",) + CORRUPTIONS,
+                        help="Task 8 image corruption (see frame_corruptions.py)")
+    parser.add_argument("--camera", default=None, choices=CAMERAS,
+                        help="which camera --corruption is applied to: main, wrist or both (default main)")
     parser.add_argument("--severity", type=int, default=0)
     parser.add_argument("--instruction-setting", default="original",
                         help="Task 9: original, empty, or a label (paraphrase, typo, ...) used with --instructions-file")
@@ -173,13 +197,23 @@ def main():
     parser.add_argument("--out-dir", type=Path, default=REPO_ROOT / "outputs" / "eval_ensemble")
     args = parser.parse_args()
 
+    try:
+        validate_corruption(args.corruption, args.severity)
+    except (ValueError, ImportError) as e:
+        parser.error(str(e))
+    if args.camera is not None and args.corruption == "none":
+        parser.error("--camera only makes sense together with --corruption")
+    if args.corruption != "none" and args.camera is None:
+        args.camera = "main"
+    if args.corruption != "none" and args.severity == 0:
+        parser.error("--corruption needs --severity (the study uses 2 and 4)")
     if args.corruption != "none" and args.instruction_setting != "original":
         parser.error("use either an image corruption or an instruction setting, not both")
     instructions = json.loads(args.instructions_file.read_text()) if args.instructions_file else None
     if args.instruction_setting not in ("original", "empty") and instructions is None:
         parser.error(f"--instruction-setting {args.instruction_setting} needs --instructions-file")
     if args.corruption != "none":
-        setting = f"{args.corruption}_sev{args.severity}"
+        setting = f"{args.camera}_{args.corruption}_sev{args.severity}"
     elif args.instruction_setting != "original":
         setting = args.instruction_setting
     else:
@@ -202,10 +236,13 @@ def main():
     run_dir = args.out_dir / setting / label
     run_dir.mkdir(parents=True, exist_ok=True)
     shard_i, shard_n = args.shard
+    ckpt_id = "+".join(checkpoint_id(c, args.step) for c in ckpts)
+    refuse_mixed_results(run_dir, ckpt_id)
 
     models = [OctoModel.load_pretrained(str(Path(c).expanduser().resolve()), step=args.step) for c in ckpts]
     window_size = int(models[0].config.get("window_size", 2))
     stats = [m.dataset_statistics["action"] for m in models]  # each member's OWN statistics
+    print(f"Checkpoint id {ckpt_id}")
     print(f"Setting {setting}, condition {label}: {len(models)} member(s) x {samples} sample(s), window_size={window_size}")
     print(f"Writing episode files to {run_dir} (shard {shard_i}/{shard_n})\n")
 
@@ -237,6 +274,7 @@ def main():
                 "condition": condition_name,
                 "member": args.member if args.condition != "ensemble" else None,
                 "checkpoints": [str(c) for c in ckpts],
+                "checkpoint_id": ckpt_id,
                 "step": args.step,
                 "task_id": task_id,
                 "task_name": task_name,
@@ -245,6 +283,8 @@ def main():
                 "instruction_setting": args.instruction_setting,
                 "init_state": ep,
                 "corruption": args.corruption,
+                "camera": args.camera,
+                "corruption_version": CORRUPTION_VERSION,
                 "severity": args.severity,
                 "seed": args.seed,
                 "exec_horizon": args.exec_horizon,

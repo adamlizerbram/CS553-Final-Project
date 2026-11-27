@@ -1,11 +1,18 @@
-"""Image corruptions for Task 8, applied to the MAIN camera only, after Task 2's preprocessing.
+"""Image corruptions for Task 8, applied after Task 2's preprocessing to the MAIN camera, the WRIST
+camera, or BOTH (the --camera option of eval_ensemble.py).
 
-Four corruptions, each run at severities 2 and 4 (8 settings):
+Four corruptions, each run at severities 2 and 4 (8 settings per camera choice, 24 in all):
   gaussian_noise, motion_blur, jpeg_compression   from the `imagecorruptions` package
   occlusion                                       a gray square, written here
 
-FROZEN SPEC, version "v1" (every episode log records CORRUPTION_VERSION):
+FROZEN SPEC, version "v2" (every episode log records CORRUPTION_VERSION). v2 only ADDS the wrist
+camera to v1: the main-camera output is bit-for-bit what v1 produced (checked), and the wrist camera uses
+its own random stream, so "both" never applies the same noise or square position to the two views.
   * Input/output: uint8 array of shape (H, W, 3); the output has the same shape and dtype.
+  * camera "main" uses the v1 random streams unchanged. camera "wrist" uses the same recipe with one
+    extra number appended to every seed ([episode_seed, frame_index, 1] instead of
+    [episode_seed, frame_index]), giving an independent stream. "both" corrupts the two images
+    separately, each with its own stream. Occlusion size is a fraction of EACH image's own area.
   * Everything is deterministic given (corruption, severity, episode_seed, frame_index), so
     every method sees the same corruption parameters and noise stream in the same episode.
     (The frames themselves still differ between methods, because each drives the arm
@@ -28,7 +35,26 @@ Severity numbers 1-5 are the `imagecorruptions` severities. Occlusion supports 2
 
 import numpy as np
 
-CORRUPTION_VERSION = "v1"
+CORRUPTION_VERSION = "v2"
+
+# --camera choices, and which Octo image key each camera name corresponds to
+CAMERAS = ("main", "wrist", "both")
+IMAGE_KEY = {"main": "image_primary", "wrist": "image_wrist"}
+_STREAM = {"main": 0, "wrist": 1}  # main keeps the v1 seeds exactly; wrist appends 1
+
+
+def cameras_to_corrupt(camera: str):
+    """('main',), ('wrist',) or ('main', 'wrist') for the --camera value."""
+    if camera not in CAMERAS:
+        raise ValueError(f"unknown camera {camera!r}; choose from {CAMERAS}")
+    return ("main", "wrist") if camera == "both" else (camera,)
+
+
+def _seed(camera: str, *parts):
+    """The v1 seed for the main camera; the same seed with a 1 appended for the wrist camera."""
+    if camera not in _STREAM:
+        raise ValueError(f"image camera must be 'main' or 'wrist' (got {camera!r}); 'both' is handled by the caller")
+    return [int(x) for x in parts] + ([1] if _STREAM[camera] else [])
 
 LIBRARY_CORRUPTIONS = ("gaussian_noise", "motion_blur", "jpeg_compression")
 CORRUPTIONS = LIBRARY_CORRUPTIONS + ("occlusion",)
@@ -105,21 +131,23 @@ def _library_corrupt(image, corruption, severity, seed):
     return out
 
 
-def occlusion_box(shape, severity: int, episode_seed: int):
-    """(top, left, side) of the gray square. Depends on episode_seed alone."""
+def occlusion_box(shape, severity: int, episode_seed: int, camera: str = "main"):
+    """(top, left, side) of the gray square. Depends on episode_seed (and the camera) alone."""
     h, w = shape[:2]
     side = int(round(np.sqrt(OCCLUSION_FRACTION[severity] * h * w)))
     if side > min(h, w):
         raise ValueError(f"a {OCCLUSION_FRACTION[severity]:.0%} square does not fit in a {h}x{w} image")
-    u, v = np.random.default_rng([int(episode_seed), 7919]).random(2)
+    u, v = np.random.default_rng(_seed(camera, episode_seed, 7919)).random(2)
     return int(u * (h - side)), int(v * (w - side)), side
 
 
-def apply_corruption(image, corruption: str, severity: int, episode_seed: int, frame_index: int):
-    """Apply one corruption to one main-camera frame. See the module docstring for the spec."""
+def apply_corruption(image, corruption: str, severity: int, episode_seed: int, frame_index: int, camera: str = "main"):
+    """Apply one corruption to one frame of ONE camera ('main' or 'wrist'). See the module docstring."""
     if corruption == "none":
         return image
     validate_corruption(corruption, severity)
+    if camera not in _STREAM:
+        raise ValueError(f"apply_corruption takes one camera, 'main' or 'wrist' (got {camera!r})")
     image = np.asarray(image)
     if image.dtype != np.uint8 or image.ndim != 3 or image.shape[-1] != 3:
         raise ValueError(
@@ -127,13 +155,13 @@ def apply_corruption(image, corruption: str, severity: int, episode_seed: int, f
         )
 
     if corruption == "occlusion":
-        top, left, side = occlusion_box(image.shape, severity, episode_seed)
+        top, left, side = occlusion_box(image.shape, severity, episode_seed, camera)
         out = image.copy()
         out[top : top + side, left : left + side] = OCCLUSION_GRAY
         return out
 
     if corruption in _PER_FRAME_SEED:
-        seed = [int(episode_seed), int(frame_index)]
+        seed = _seed(camera, episode_seed, frame_index)
     else:
-        seed = [int(episode_seed), 0]  # fixed for the episode (blur direction; jpeg ignores it)
+        seed = _seed(camera, episode_seed, 0)  # fixed for the episode (blur direction; jpeg ignores it)
     return _library_corrupt(image, corruption, severity, seed)
