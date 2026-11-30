@@ -180,15 +180,6 @@ Measured on a 12-core Ryzen 9 9900X (WSL2, Octo on CPU, 3 episodes at once), pil
 
 Ensemble should cost about the same as single×5 (5 Octo calls per step). Corrupted settings will probably be slower, because more episodes fail and run the full 300 steps. GPU machines should be faster in the Octo part.
 
-## Status
-
-- **Verified (pilot checkpoint):** single×1 and single×5, clean, sharded, resumable.
-- **Verified:** the language settings (paraphrase, typo, and the empty string, which Octo's tokenizer accepts) ran end to end for single×1.
-- **Not yet verified:** `--condition ensemble` with real members (only the plumbing can be tested with one checkpoint repeated).
-- **Corrected member 0:** the original member 0 was found to be trained on about half the intended data. It was replaced; **every result from the original is discarded** and must not be mixed in. The `checkpoint_id` guard exists to prevent that.
-- **Image corruptions (v2: main, wrist, both):** the wrist/both option is new. Unit checks passed (main output identical to v1, wrist stream independent, deterministic, routing to the right camera), but it has **not yet been run end to end with the real simulator**: run `check_corruptions.py` and a short real run first. Earlier timing (v1, motion blur, severity 4, single×1) was about 0.225 s per step against 0.19 for clean, so the corruption itself adds roughly 15%.
-- **Group decision taken:** corrupt the main camera, the wrist camera and both, for every condition.
-
 ## Troubleshooting
 
 | Symptom | Likely cause |
