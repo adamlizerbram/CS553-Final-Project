@@ -78,27 +78,7 @@ Why the window scores exist: failed episodes run the full 300 steps and successe
 
 The cheaper H2 design the group chose: between-member disagreement comes from the **ensemble** runs, within-model spread from the **single×5** runs, and the two AUROCs are compared across those conditions (`h2_auroc_difference_ENS_minus_S5`). The within-model spread of the ensemble's members is not logged.
 
-## Planned and exploratory
-
-**Planned (from the Task 10 issue and the group's decisions):** success with Wilson intervals; paired McNemar; robustness plots; H2 AUROC with both max and mean; risk–coverage; ensemble-size curve.
-
 **Exploratory, so treat as hypotheses and say so in the paper:** the difference-in-differences, the camera comparison, the early-window and task-standardised scores, the member-diversity table, per-task results.
-
-## Choices made in the script that the group should confirm
-
-These were fixed in the code, after the group had seen overall success rates but before any AUROC or risk–coverage was computed on the real data. Change them before looking at H2 results, not after.
-
-- The early window is **80 steps** (`--window`). Successful episodes were roughly 80–200 steps long in earlier runs, so most of them run past the window and the score sees about the same steps in successes and failures. Check `mean_length_success` in `success_by_setting.csv` on the real data; an episode shorter than the window is scored on the steps it has.
-- Risk–coverage keeps the most confident (lowest-disagreement) episodes first, on a 5% coverage grid.
-- Pooled statistics weight each setting equally.
-- `single1_m0` is the single×1 role and `single5_m0` the single×5 role. If the group reports a different member or the average of all members as "single×1", say so.
-
-## Things to keep in mind when writing the paper
-
-- All intervals describe episode-level noise for **this set of checkpoints**. They do not cover training-run variability: a different training seed could give different members, so a five-member study is one sample of training runs.
-- Rollouts are deterministic per episode but can differ slightly between machines. If single×5 or the ensemble were run on other hardware than single×1, mention it.
-- Comparing the ensemble with the **best** single member is biased towards the single model if the best member is picked on the same data; the report compares with the member mean and lists the best member only for reference.
-- With 24 corruption settings plus 3 language settings, some individual-setting p-values will look small by chance. Holm adjustment is applied within each comparison, and the pooled bootstrap results are the ones to lean on.
 
 ## Environment
 
