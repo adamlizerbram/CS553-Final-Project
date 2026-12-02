@@ -1,0 +1,20 @@
+# Downloaded datasets (scripts and READMEs in data/ are still tracked)
+data/*/
+data/libero_rlds
+
+# Checkpoints, logs, videos and figures from runs
+outputs/
+wandb/
+
+# Python and Jupyter
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# OS / editor
+.DS_Store
+.vscode/
+outputs/checkpoints/
+data/
+*.mp4
+*.log
