@@ -221,3 +221,7 @@ On shared machines, choose the GPU per command:
 ```bash
 CUDA_VISIBLE_DEVICES=1 python setup/octo_smoke_test.py
 ```
+
+## Generative AI
+
+We used Claude and Gemini to assist with setting up the environment to run Octo and developing some of the project code.
